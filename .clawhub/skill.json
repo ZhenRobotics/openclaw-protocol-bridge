@@ -1,0 +1,60 @@
+{
+  "name": "video-publisher",
+  "display_name": "OpenClaw Video Publisher",
+  "version": "1.0.0",
+  "description": "Multi-platform video publishing tool - Upload videos to Douyin, Kuaishou, WeChat Channels, Bilibili, YouTube, TikTok and more",
+  "author": "ZhenStaff",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZhenRobotics/openclaw-video-publisher.git"
+  },
+  "homepage": "https://github.com/ZhenRobotics/openclaw-video-publisher#readme",
+  "keywords": [
+    "video-publisher",
+    "openclaw",
+    "multi-platform",
+    "douyin",
+    "kuaishou",
+    "video-automation"
+  ],
+  "category": "automation",
+  "main": "publish.sh",
+  "entry_points": {
+    "cli": "./publish.sh",
+    "help": "./publish.sh --help"
+  },
+  "dependencies": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "install": {
+    "steps": [
+      "npm install",
+      "cp .env.example .env",
+      "cp config/platforms.example.json config/platforms.json"
+    ]
+  },
+  "usage": {
+    "quick_start": "./publish.sh upload --video test.mp4 --title 'Test Video' --platforms douyin",
+    "examples": [
+      {
+        "name": "Single Platform",
+        "command": "./publish.sh upload --video video.mp4 --title 'My Video' --platforms douyin"
+      },
+      {
+        "name": "Multiple Platforms",
+        "command": "./publish.sh upload --video video.mp4 --title 'My Video' --platforms 'douyin,kuaishou'"
+      },
+      {
+        "name": "With Retry",
+        "command": "./publish.sh upload --video video.mp4 --title 'My Video' --platforms douyin --retry"
+      }
+    ]
+  },
+  "verified": {
+    "status": "unverified",
+    "verified_repo": "https://github.com/ZhenRobotics/openclaw-video-publisher",
+    "verified_commit": ""
+  }
+}

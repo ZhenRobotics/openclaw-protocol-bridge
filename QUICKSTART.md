@@ -1,273 +1,305 @@
-# 快速开始 - OpenClaw Video Publisher
+# Quick Start - Protocol Bridge
 
-**5 分钟快速上手多平台视频发布**
+Get started with Protocol Bridge in 5 minutes.
 
 ---
 
-## 📦 安装
-
-### 方式 1: npm 全局安装
+## Installation
 
 ```bash
-npm install -g openclaw-video-publisher
-```
+# Install globally via npm
+npm install -g openclaw-protocol-bridge
 
-### 方式 2: 克隆项目
-
-```bash
-git clone https://github.com/ZhenRobotics/openclaw-video-publisher.git
-cd openclaw-video-publisher
+# Or clone and build from GitHub
+git clone https://github.com/ZhenRobotics/openclaw-protocol-bridge.git
+cd openclaw-protocol-bridge
 npm install
+npm run build
 ```
 
 ---
 
-## ⚙️ 配置
-
-### 1. 复制配置模板
+## 1. Initialize Configuration
 
 ```bash
-# 复制平台配置
-cp config/platforms.example.json config/platforms.json
-
-# 复制环境变量
-cp .env.example .env
+protocol-bridge init
 ```
 
-### 2. 配置平台凭证
-
-编辑 `.env` 文件，填入至少一个平台的 API 凭证：
-
-```bash
-# 抖音
-DOUYIN_CLIENT_KEY=your-client-key
-DOUYIN_CLIENT_SECRET=your-client-secret
-DOUYIN_ACCESS_TOKEN=your-access-token
-
-# 快手
-KUAISHOU_APP_ID=your-app-id
-KUAISHOU_APP_SECRET=your-app-secret
-KUAISHOU_ACCESS_TOKEN=your-access-token
-```
-
-**获取凭证方法**：
-- 抖音：https://open.douyin.com/
-- 快手：https://open.kuaishou.com/
-- 详细步骤见 [README.md](README.md#获取平台凭证)
+This creates `bridge.config.json` with default settings.
 
 ---
 
-## 🚀 发布第一个视频
-
-### 单个平台发布
+## 2. Start the Bridge Server
 
 ```bash
-./publish.sh upload \
-  --video my-video.mp4 \
-  --title "我的第一个视频" \
-  --description "测试发布" \
-  --platforms "douyin"
+protocol-bridge serve --port 8080 --metrics
 ```
 
-### 多平台同时发布
-
-```bash
-./publish.sh upload \
-  --video my-video.mp4 \
-  --title "多平台发布测试" \
-  --tags "测试,短视频" \
-  --platforms "douyin,kuaishou,bilibili"
+Output:
 ```
+🌉 Starting Protocol Bridge...
+Initializing Protocol Bridge...
+MCP adapter initialized
+A2A adapter initialized
+Protocol Bridge initialized successfully
 
-### 带封面和重试
+✓ Protocol Bridge server started
+  Address: http://0.0.0.0:8080
+  Health: http://localhost:8080/health
+  Metrics: http://localhost:8080/metrics
 
-```bash
-./publish.sh upload \
-  --video my-video.mp4 \
-  --title "带封面的视频" \
-  --cover cover.jpg \
-  --platforms "douyin,kuaishou" \
-  --retry \
-  --max-retries 3
+🌉 Bridge is ready to route messages!
 ```
 
 ---
 
-## 📝 常用命令
+## 3. Register Agents
 
-### 查看可用平台
-
-```bash
-./publish.sh platforms
-```
-
-输出示例：
-```
-🌍 可用平台:
-  ✅ douyin
-  ✅ kuaishou
-```
-
-### 查看发布历史
+### Register an MCP Agent
 
 ```bash
-./publish.sh list
+protocol-bridge register \
+  --id research-agent \
+  --protocol mcp \
+  --endpoint http://localhost:3001 \
+  --name "Research Agent"
 ```
 
-### 批量发布
+### Register an A2A Agent
 
-创建配置文件 `my-batch.json`:
+```bash
+protocol-bridge register \
+  --id assistant-agent \
+  --protocol a2a \
+  --endpoint http://localhost:3002 \
+  --name "Assistant Agent"
+```
 
+---
+
+## 4. List Registered Agents
+
+```bash
+protocol-bridge list
+```
+
+Output:
+```
+📋 Registered Agents (2):
+
+● research-agent
+  Protocol: mcp
+  Endpoint: http://localhost:3001
+  Status: active
+  Capabilities: 0
+
+● assistant-agent
+  Protocol: a2a
+  Endpoint: http://localhost:3002
+  Status: active
+  Capabilities: 0
+```
+
+---
+
+## 5. Send Cross-Protocol Messages
+
+### Using HTTP API
+
+```bash
+curl -X POST http://localhost:8080/messages/send \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from": {
+      "id": "assistant-agent",
+      "protocol": "a2a"
+    },
+    "to": {
+      "id": "research-agent",
+      "protocol": "mcp"
+    },
+    "action": "search",
+    "params": {
+      "query": "AI agent protocols 2026"
+    }
+  }'
+```
+
+### Using TypeScript SDK
+
+```typescript
+import { ProtocolBridge } from 'openclaw-protocol-bridge';
+
+const bridge = new ProtocolBridge(config);
+await bridge.initialize();
+
+const result = await bridge.send({
+  from: { id: 'assistant-agent', protocol: 'a2a' },
+  to: { id: 'research-agent', protocol: 'mcp' },
+  action: 'search',
+  params: { query: 'AI agent protocols 2026' }
+});
+
+console.log(result);
+```
+
+---
+
+## 6. Check Health & Metrics
+
+### Health Check
+
+```bash
+curl http://localhost:8080/health
+```
+
+Response:
 ```json
 {
-  "videos": [
-    {
-      "path": "video1.mp4",
-      "title": "视频1",
-      "platforms": ["douyin", "kuaishou"]
-    },
-    {
-      "path": "video2.mp4",
-      "title": "视频2",
-      "platforms": ["bilibili"]
-    }
-  ]
+  "status": "healthy",
+  "uptime": 120,
+  "protocols": {
+    "mcp": "active",
+    "a2a": "active"
+  },
+  "agents": {
+    "registered": 2,
+    "active": 2,
+    "inactive": 0
+  },
+  "lastCheck": "2026-03-13T10:00:00.000Z"
 }
 ```
 
-执行批量发布：
+### Metrics
 
 ```bash
-./batch-publish.sh my-batch.json
+curl http://localhost:8080/metrics
+```
+
+Response:
+```json
+{
+  "totalMessages": 42,
+  "successRate": 0.95,
+  "averageLatency": 125,
+  "protocolStats": {
+    "mcp": {
+      "sent": 20,
+      "received": 19,
+      "errors": 1,
+      "averageLatency": 110
+    },
+    "a2a": {
+      "sent": 22,
+      "received": 21,
+      "errors": 1,
+      "averageLatency": 140
+    }
+  },
+  "agentStats": {
+    "registered": 2,
+    "active": 2,
+    "inactive": 0
+  },
+  "uptime": 120
+}
 ```
 
 ---
 
-## 🎯 使用场景
+## Configuration Options
 
-### 场景 1: 自媒体创作者
-
-```bash
-# 每天发布一个视频到所有平台
-./publish.sh upload \
-  --video daily-video.mp4 \
-  --title "每日内容" \
-  --platforms "douyin,kuaishou,weixin,bilibili"
-```
-
-### 场景 2: 企业营销
-
-```bash
-# 产品宣传视频，定向投放
-./publish.sh upload \
-  --video product-ad.mp4 \
-  --title "新品上市" \
-  --description "限时优惠" \
-  --tags "产品,促销,新品" \
-  --platforms "douyin,kuaishou"
-```
-
-### 场景 3: 内容工作室
-
-```bash
-# 为客户批量发布视频
-./batch-publish.sh client-videos.json
-```
-
----
-
-## 🔧 故障排查
-
-### 问题 1: 配置文件不存在
-
-```bash
-❌ 配置文件不存在: config/platforms.json
-💡 提示: cp config/platforms.example.json config/platforms.json
-```
-
-**解决方案**：
-```bash
-cp config/platforms.example.json config/platforms.json
-```
-
-### 问题 2: API 凭证无效
-
-```
-❌ douyin: 平台验证失败: Invalid access_token
-```
-
-**解决方案**：
-1. 检查 `.env` 文件中的凭证是否正确
-2. 访问平台开放平台刷新 token
-3. 重新获取 access_token
-
-### 问题 3: 视频上传失败
-
-```
-❌ douyin: 文件大小超过限制 256MB
-```
-
-**解决方案**：
-- 压缩视频文件
-- 检查平台文件大小限制（见 `config/platforms.json`）
-
----
-
-## 📊 配置说明
-
-### 平台配置 (config/platforms.json)
-
-每个平台的配置包括：
+### bridge.config.json
 
 ```json
 {
-  "douyin": {
-    "enabled": true,              // 是否启用
-    "name": "抖音",               // 平台名称
-    "api_base": "...",            // API 地址
-    "max_file_size": 268435456,   // 最大文件大小 (256MB)
-    "supported_formats": ["mp4"], // 支持的格式
-    "max_duration": 300,          // 最大时长（秒）
-    "rate_limit": {               // 频率限制
-      "requests_per_hour": 100
+  "server": {
+    "port": 8080,
+    "host": "0.0.0.0"
+  },
+  "protocols": {
+    "mcp": {
+      "enabled": true,
+      "version": "2025-11-25"
+    },
+    "a2a": {
+      "enabled": true,
+      "version": "1.0"
     }
+  },
+  "routing": {
+    "strategy": "capability-based",
+    "fallback": true,
+    "timeout": 30000
+  },
+  "discovery": {
+    "enabled": true,
+    "interval": 30000,
+    "ttl": 60000
+  },
+  "security": {
+    "authentication": "none",
+    "encryption": {
+      "enabled": false
+    }
+  },
+  "monitoring": {
+    "metrics": true,
+    "logging": "info",
+    "healthCheck": true
   }
 }
 ```
 
-### 环境变量 (.env)
+---
+
+## Next Steps
+
+1. **Read the full documentation**: [README.md](README.md)
+2. **Check examples**: [examples/](examples/)
+3. **Add custom protocol adapters**: See [docs/custom-adapters.md](docs/custom-adapters.md)
+4. **Deploy to production**: See [docs/deployment.md](docs/deployment.md)
+
+---
+
+## Troubleshooting
+
+### Bridge won't start
 
 ```bash
-# 默认平台
-DEFAULT_PLATFORMS=douyin,kuaishou
+# Check if port is already in use
+lsof -i :8080
 
-# 自动重试
-AUTO_RETRY=true
-MAX_RETRY=3
+# Use a different port
+protocol-bridge serve --port 8081
+```
 
-# 日志级别
-LOG_LEVEL=info
+### Agent registration fails
+
+```bash
+# Verify agent endpoint is accessible
+curl http://localhost:3001/tools/list
+
+# Check bridge logs
+protocol-bridge serve --logging debug
+```
+
+### Messages not routing
+
+```bash
+# Check agent status
+protocol-bridge list
+
+# Verify protocols are enabled
+cat bridge.config.json | grep enabled
+
+# Check bridge health
+curl http://localhost:8080/health
 ```
 
 ---
 
-## 📚 更多资源
+**You're now ready to bridge AI agents across protocols!** 🌉🤖
 
-- **完整文档**: [README.md](README.md)
-- **API 文档**: [docs/API.md](docs/API.md)
-- **平台指南**: [docs/PLATFORMS.md](docs/PLATFORMS.md)
-- **问题反馈**: https://github.com/ZhenRobotics/openclaw-video-publisher/issues
-
----
-
-## 🎉 下一步
-
-1. ✅ 配置完成，开始发布视频
-2. 📖 阅读 [README.md](README.md) 了解更多功能
-3. 🔧 添加更多平台凭证
-4. 📊 查看发布历史和统计
-5. 🚀 自动化你的视频发布流程
-
----
-
-**就是这么简单！开始用 AI 发布你的视频吧！** ✨🚀
+For more details, see the [full README](README.md).

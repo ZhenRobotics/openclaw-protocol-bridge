@@ -1,0 +1,57 @@
+{
+  "server": {
+    "port": 8080,
+    "host": "0.0.0.0",
+    "cors": {
+      "enabled": true,
+      "origins": ["*"]
+    }
+  },
+  "protocols": {
+    "mcp": {
+      "enabled": true,
+      "version": "2025-11-25",
+      "adapters": ["http", "websocket"]
+    },
+    "a2a": {
+      "enabled": true,
+      "version": "1.0",
+      "options": {
+        "discoveryEndpoint": null
+      }
+    },
+    "acp": {
+      "enabled": false,
+      "version": "beta"
+    }
+  },
+  "routing": {
+    "strategy": "capability-based",
+    "fallback": true,
+    "timeout": 30000,
+    "retryPolicy": {
+      "maxRetries": 3,
+      "initialDelay": 1000,
+      "maxDelay": 10000,
+      "backoffMultiplier": 2
+    }
+  },
+  "discovery": {
+    "enabled": true,
+    "interval": 30000,
+    "ttl": 60000
+  },
+  "security": {
+    "authentication": "none",
+    "encryption": {
+      "enabled": false,
+      "algorithm": "aes-256-gcm"
+    },
+    "allowedOrigins": ["*"]
+  },
+  "monitoring": {
+    "metrics": true,
+    "logging": "info",
+    "healthCheck": true
+  }
+}

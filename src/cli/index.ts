@@ -1,197 +1,250 @@
 #!/usr/bin/env node
 
 /**
- * OpenClaw Video Publisher - CLI 入口
+ * Protocol Bridge CLI
  */
 
 import { Command } from 'commander';
+import chalk from 'chalk';
+import * as dotenv from 'dotenv';
 import * as fs from 'fs';
 import * as path from 'path';
-import * as dotenv from 'dotenv';
-import { VideoPublisher } from '../core/publisher';
-import { VideoFile, VideoMetadata, PublishOptions } from '../core/types';
+import { ProtocolBridge } from '../core/bridge';
+import { BridgeConfig, AgentInfo, ProtocolType } from '../core/types';
+import { startServer } from './server';
 
-// 加载环境变量
 dotenv.config();
 
 const program = new Command();
 
 program
-  .name('video-publish')
-  .description('OpenClaw Video Publisher - 多平台视频发布工具')
+  .name('protocol-bridge')
+  .description('The TCP/IP of Agent Standards - Universal protocol translation layer for AI Agents')
   .version('1.0.0');
 
 /**
- * upload 命令 - 上传视频
+ * Serve command - Start the bridge server
  */
 program
-  .command('upload')
-  .description('上传视频到指定平台')
-  .requiredOption('-v, --video <path>', '视频文件路径')
-  .requiredOption('-t, --title <title>', '视频标题')
-  .option('-d, --description <desc>', '视频描述')
-  .option('--tags <tags>', '标签（逗号分隔）')
-  .option('-c, --cover <path>', '封面图片路径')
-  .option(
-    '-p, --platforms <platforms>',
-    '目标平台（逗号分隔）',
-    process.env.DEFAULT_PLATFORMS || 'douyin,kuaishou'
-  )
-  .option('--retry', '失败时自动重试', process.env.AUTO_RETRY === 'true')
-  .option(
-    '--max-retries <count>',
-    '最大重试次数',
-    process.env.MAX_RETRY || '3'
-  )
+  .command('serve')
+  .description('Start the protocol bridge server')
+  .option('-p, --port <number>', 'Server port', '8080')
+  .option('-h, --host <string>', 'Server host', '0.0.0.0')
+  .option('-c, --config <path>', 'Config file path', './bridge.config.json')
+  .option('--metrics', 'Enable metrics endpoint')
   .action(async (options) => {
     try {
-      // 读取配置
-      const platformsConfig = loadPlatformsConfig();
-      const credentials = loadCredentials();
+      console.log(chalk.blue('🌉 Starting Protocol Bridge...'));
 
-      // 创建发布器
-      const publisher = new VideoPublisher(
-        platformsConfig,
-        credentials,
-        process.env.PUBLISH_HISTORY_PATH
-      );
+      const config = loadConfig(options.config);
 
-      // 准备视频文件信息
-      const videoFile: VideoFile = {
-        path: options.video,
-        filename: path.basename(options.video),
-        size: fs.statSync(options.video).size,
-      };
+      if (!config.server) {
+        config.server = { port: 8080, host: '0.0.0.0' };
+      }
+      config.server.port = parseInt(options.port);
+      config.server.host = options.host;
 
-      // 准备元数据
-      const metadata: VideoMetadata = {
-        title: options.title,
-        description: options.description,
-        tags: options.tags ? options.tags.split(',') : [],
-        cover: options.cover,
-      };
-
-      // 准备发布选项
-      const publishOptions: PublishOptions = {
-        video: videoFile,
-        metadata,
-        platforms: options.platforms.split(','),
-        retry: options.retry,
-        maxRetries: parseInt(options.maxRetries),
-      };
-
-      console.log('\n🚀 开始发布视频...\n');
-      console.log(`📹 视频: ${videoFile.filename}`);
-      console.log(`📝 标题: ${metadata.title}`);
-      console.log(`🎯 平台: ${publishOptions.platforms.join(', ')}\n`);
-
-      // 执行发布
-      const results = await publisher.publish(publishOptions);
-
-      // 显示结果
-      console.log('\n📊 发布结果:\n');
-      results.forEach((result) => {
-        const status = result.status === 'success' ? '✅' : '❌';
-        console.log(`${status} ${result.platform}:`);
-        if (result.status === 'success') {
-          console.log(`   URL: ${result.url}`);
-          console.log(`   视频ID: ${result.videoId}`);
-        } else {
-          console.log(`   错误: ${result.error}`);
-        }
-        console.log('');
-      });
-
-      const successCount = results.filter((r) => r.status === 'success').length;
-      console.log(`\n✨ 成功: ${successCount}/${results.length}\n`);
+      await startServer(config, options.metrics);
     } catch (error: any) {
-      console.error(`\n❌ 错误: ${error.message}\n`);
+      console.error(chalk.red('Failed to start bridge:'), error.message);
       process.exit(1);
     }
   });
 
 /**
- * list 命令 - 查看发布历史
+ * Register command - Register an agent
+ */
+program
+  .command('register')
+  .description('Register an agent with the bridge')
+  .requiredOption('--id <string>', 'Agent ID')
+  .requiredOption('--protocol <string>', 'Protocol type (mcp, a2a, acp)')
+  .requiredOption('--endpoint <string>', 'Agent endpoint URL')
+  .option('--name <string>', 'Agent name')
+  .option('--transport <string>', 'Transport type (http, websocket, grpc)', 'http')
+  .action(async (options) => {
+    try {
+      const agent: AgentInfo = {
+        id: options.id,
+        protocol: options.protocol as ProtocolType,
+        endpoint: options.endpoint,
+        name: options.name || options.id,
+        transport: options.transport as 'http' | 'websocket' | 'grpc',
+        capabilities: [],
+        status: 'active',
+      };
+
+      console.log(chalk.blue('Registering agent...'));
+      saveAgentRegistration(agent);
+
+      console.log(chalk.green('✓ Agent registered successfully'));
+      console.log(chalk.gray(`  ID: ${agent.id}`));
+      console.log(chalk.gray(`  Protocol: ${agent.protocol}`));
+      console.log(chalk.gray(`  Endpoint: ${agent.endpoint}`));
+    } catch (error: any) {
+      console.error(chalk.red('Failed to register agent:'), error.message);
+      process.exit(1);
+    }
+  });
+
+/**
+ * List command - List registered agents
  */
 program
   .command('list')
-  .description('查看发布历史')
-  .action(() => {
+  .description('List all registered agents')
+  .option('-p, --protocol <string>', 'Filter by protocol')
+  .action(async (options) => {
     try {
-      const platformsConfig = loadPlatformsConfig();
-      const credentials = loadCredentials();
-      const publisher = new VideoPublisher(
-        platformsConfig,
-        credentials,
-        process.env.PUBLISH_HISTORY_PATH
-      );
+      const agents = loadRegisteredAgents();
 
-      const history = publisher.getHistory();
-      console.log('\n📜 发布历史:\n');
-      console.log(JSON.stringify(history, null, 2));
+      if (agents.length === 0) {
+        console.log(chalk.yellow('No agents registered'));
+        return;
+      }
+
+      console.log(chalk.blue(`\n📋 Registered Agents (${agents.length}):\n`));
+
+      agents.forEach((agent) => {
+        if (options.protocol && agent.protocol !== options.protocol) {
+          return;
+        }
+
+        const statusColor = agent.status === 'active' ? chalk.green : chalk.gray;
+        console.log(`${statusColor('●')} ${chalk.bold(agent.id)}`);
+        console.log(`  Protocol: ${agent.protocol}`);
+        console.log(`  Endpoint: ${agent.endpoint}`);
+        console.log(`  Status: ${statusColor(agent.status)}`);
+        console.log(`  Capabilities: ${agent.capabilities.length}`);
+        console.log('');
+      });
     } catch (error: any) {
-      console.error(`\n❌ 错误: ${error.message}\n`);
+      console.error(chalk.red('Failed to list agents:'), error.message);
       process.exit(1);
     }
   });
 
 /**
- * platforms 命令 - 查看可用平台
+ * Init command - Initialize configuration
  */
 program
-  .command('platforms')
-  .description('查看可用平台')
+  .command('init')
+  .description('Initialize a new protocol bridge configuration')
   .action(() => {
     try {
-      const platformsConfig = loadPlatformsConfig();
-      const credentials = loadCredentials();
-      const publisher = new VideoPublisher(
-        platformsConfig,
-        credentials
-      );
+      const configPath = './bridge.config.json';
 
-      const platforms = publisher.getAvailablePlatforms();
-      console.log('\n🌍 可用平台:\n');
-      platforms.forEach((platform) => {
-        console.log(`  ✅ ${platform}`);
-      });
-      console.log('');
+      if (fs.existsSync(configPath)) {
+        console.log(chalk.yellow('⚠ Configuration file already exists'));
+        return;
+      }
+
+      const defaultConfig: BridgeConfig = {
+        server: { port: 8080, host: '0.0.0.0' },
+        protocols: {
+          mcp: { enabled: true, version: '2025-11-25' },
+          a2a: { enabled: true, version: '1.0' },
+        },
+        routing: {
+          strategy: 'capability-based',
+          fallback: true,
+          timeout: 30000,
+        },
+        discovery: {
+          enabled: true,
+          interval: 30000,
+          ttl: 60000,
+        },
+        security: {
+          authentication: 'none',
+          encryption: { enabled: false },
+        },
+        monitoring: {
+          metrics: true,
+          logging: 'info',
+          healthCheck: true,
+        },
+      };
+
+      fs.writeFileSync(configPath, JSON.stringify(defaultConfig, null, 2));
+
+      console.log(chalk.green('✓ Configuration file created: bridge.config.json'));
+      console.log(chalk.gray('\nNext steps:'));
+      console.log(chalk.gray('  1. Edit bridge.config.json to configure protocols'));
+      console.log(chalk.gray('  2. Start the bridge: protocol-bridge serve'));
+      console.log(chalk.gray('  3. Register agents: protocol-bridge register --id my-agent --protocol mcp --endpoint http://localhost:3000'));
     } catch (error: any) {
-      console.error(`\n❌ 错误: ${error.message}\n`);
+      console.error(chalk.red('Failed to initialize:'), error.message);
       process.exit(1);
     }
   });
 
 /**
- * 加载平台配置
+ * Helper functions
  */
-function loadPlatformsConfig(): any {
-  const configPath = path.join(process.cwd(), 'config', 'platforms.json');
+function loadConfig(configPath: string): BridgeConfig {
+  const defaultConfig: BridgeConfig = {
+    protocols: {
+      mcp: { enabled: true },
+      a2a: { enabled: true },
+    },
+    routing: {
+      strategy: 'capability-based',
+      fallback: true,
+      timeout: 30000,
+    },
+    discovery: { enabled: false },
+    security: { authentication: 'none' },
+    monitoring: {
+      metrics: true,
+      logging: 'info',
+      healthCheck: true,
+    },
+  };
+
   if (!fs.existsSync(configPath)) {
-    console.error('❌ 配置文件不存在: config/platforms.json');
-    console.log('💡 提示: cp config/platforms.example.json config/platforms.json');
-    process.exit(1);
+    console.log(chalk.yellow(`Config file not found: ${configPath}`));
+    console.log(chalk.gray('Using default configuration'));
+    return defaultConfig;
   }
-  return JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+
+  try {
+    const configData = fs.readFileSync(configPath, 'utf-8');
+    return JSON.parse(configData);
+  } catch (error) {
+    console.log(chalk.yellow('Failed to parse config file, using defaults'));
+    return defaultConfig;
+  }
 }
 
-/**
- * 加载平台凭证
- */
-function loadCredentials(): any {
-  return {
-    douyin: {
-      client_key: process.env.DOUYIN_CLIENT_KEY,
-      client_secret: process.env.DOUYIN_CLIENT_SECRET,
-      access_token: process.env.DOUYIN_ACCESS_TOKEN,
-    },
-    kuaishou: {
-      app_id: process.env.KUAISHOU_APP_ID,
-      app_secret: process.env.KUAISHOU_APP_SECRET,
-      access_token: process.env.KUAISHOU_ACCESS_TOKEN,
-    },
-    // TODO: 添加更多平台凭证
-  };
+function saveAgentRegistration(agent: AgentInfo): void {
+  const registryPath = './agents-registry.json';
+  let agents: AgentInfo[] = [];
+
+  if (fs.existsSync(registryPath)) {
+    const data = fs.readFileSync(registryPath, 'utf-8');
+    agents = JSON.parse(data);
+  }
+
+  agents = agents.filter((a) => a.id !== agent.id);
+  agents.push(agent);
+
+  fs.writeFileSync(registryPath, JSON.stringify(agents, null, 2));
+}
+
+function loadRegisteredAgents(): AgentInfo[] {
+  const registryPath = './agents-registry.json';
+
+  if (!fs.existsSync(registryPath)) {
+    return [];
+  }
+
+  try {
+    const data = fs.readFileSync(registryPath, 'utf-8');
+    return JSON.parse(data);
+  } catch (error) {
+    return [];
+  }
 }
 
 program.parse();

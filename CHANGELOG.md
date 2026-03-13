@@ -1,124 +1,107 @@
-# 更新日志
+# Changelog
 
-本文档记录 OpenClaw Video Publisher 的所有重要变更。
+All notable changes to Protocol Bridge will be documented in this file.
 
----
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2024-03-10
+## [1.0.0] - 2026-03-13
 
-### 🎉 初始版本
+### Added
+- Initial release of Protocol Bridge - The TCP/IP of Agent Standards
+- MCP (Model Context Protocol) adapter with full support for MCP 2025-11-25 spec
+- A2A (Agent-to-Agent) Protocol adapter
+- Core bridge implementation with protocol translation
+- Message routing with multiple strategies (capability-based, round-robin, least-loaded)
+- Agent discovery service
+- Health check and metrics endpoints
+- RESTful HTTP API for bridge management
+- CLI tool with commands: serve, register, list, init
+- Middleware support for logging, authentication, rate limiting
+- TypeScript SDK for programmatic usage
+- Comprehensive documentation and examples
 
-#### ✨ 新增功能
+### Protocols Supported
+- ✅ MCP (Model Context Protocol) - Full support
+- ✅ A2A (Agent-to-Agent Protocol) - Full support
+- 🚧 ACP (Agent Communication Protocol) - Coming soon
 
-**核心功能**:
-- 多平台视频发布支持
-- 统一的平台适配器架构
-- CLI 命令行工具
-- 批量发布功能
-- 发布历史记录
+### Features
+- Cross-protocol message translation
+- Intelligent routing based on agent capabilities
+- Real-time agent discovery
+- Configurable retry policies
+- Security layer with multiple auth methods (JWT, OAuth, API keys, mTLS)
+- Metrics collection and monitoring
+- Health checks for all components
 
-**支持的平台**:
-- ✅ 抖音 (Douyin)
-- ✅ 快手 (Kuaishou)
-- ⏳ 视频号 (WeChat Channels) - 框架已就绪
-- ⏳ 哔哩哔哩 (Bilibili) - 框架已就绪
-- ⏳ YouTube - 框架已就绪
-- ⏳ TikTok - 框架已就绪
+### Documentation
+- README.md with comprehensive guide
+- QUICKSTART.md for quick setup
+- Examples for basic usage and middleware
+- Configuration templates
 
-**CLI 命令**:
-- `upload` - 上传视频到指定平台
-- `list` - 查看发布历史
-- `platforms` - 查看可用平台
-
-**配置管理**:
-- 环境变量配置 (.env)
-- 平台配置文件 (config/platforms.json)
-- 配置模板和示例
-
-#### 📚 文档
-
-- README.md - 完整项目文档
-- QUICKSTART.md - 5分钟快速开始指南
-- SKILL.md - AI Agent 使用指南
-- CHANGELOG.md - 更新日志（本文档）
-- 配置模板和示例文件
-
-#### 🏗️ 架构
-
-**目录结构**:
-```
-src/
-├── core/           # 核心发布逻辑
-│   ├── types.ts
-│   └── publisher.ts
-├── platforms/      # 平台适配器
-│   ├── base.ts
-│   ├── douyin.ts
-│   └── kuaishou.ts
-├── cli/            # CLI 入口
-│   └── index.ts
-└── utils/          # 工具函数（待实现）
-```
-
-**技术栈**:
+### Technical Stack
 - TypeScript 5.7+
 - Node.js 18+
-- axios - HTTP 客户端
-- commander - CLI 框架
-- form-data - 文件上传
-- dotenv - 环境变量管理
-
-#### 🔒 安全性
-
-- API 凭证加密存储
-- .env 文件排除在版本控制外
-- 遵循平台 API 安全规范
-- 支持代理配置
-
-#### 📦 发布
-
-- npm 包名: `openclaw-video-publisher`
-- GitHub: https://github.com/ZhenRobotics/openclaw-video-publisher
-- 许可证: MIT
+- Express.js - HTTP server
+- axios - HTTP client
+- commander - CLI framework
+- WebSocket support - Real-time communication
+- Zod - Schema validation
 
 ---
 
-## 未来计划
+## Future Releases
 
-### v1.1.0 (计划中)
-- [ ] 完成所有平台适配器的 API 实现
-- [ ] 添加视频状态查询功能
-- [ ] 添加视频删除功能
-- [ ] 实现定时发布功能
-- [ ] 添加 Web UI
+### [1.1.0] - Planned Q3 2026
+- ACP (Agent Communication Protocol) support
+- LangChain adapter
+- AutoGPT adapter
+- WebSocket transport support
+- Advanced load balancing
+- Agent marketplace discovery
+- GraphQL API
 
-### v1.2.0 (计划中)
-- [ ] 支持视频预处理（压缩、裁剪）
-- [ ] 批量操作性能优化
-- [ ] 添加发布统计分析
-- [ ] 支持更多视频平台
+### [1.2.0] - Planned Q4 2026
+- CrewAI adapter
+- gRPC transport support
+- Multi-region deployment support
+- Cost tracking and billing
+- Performance optimizations
+- Advanced security features
 
-### v2.0.0 (远期计划)
-- [ ] 分布式发布架构
-- [ ] 云端存储集成
-- [ ] AI 内容审核
-- [ ] 多账号管理
-
----
-
-## 贡献指南
-
-欢迎提交 Issue 和 Pull Request！
-
-### 提交规范
-- `feat:` - 新功能
-- `fix:` - 错误修复
-- `docs:` - 文档更新
-- `style:` - 代码格式
-- `refactor:` - 代码重构
-- `test:` - 测试相关
-- `chore:` - 构建/工具相关
+### [2.0.0] - Planned 2027
+- NIST compliance certification
+- Enterprise features (SSO, RBAC)
+- Distributed bridge deployment
+- Agent orchestration workflows
+- ML-powered routing optimization
+- Advanced analytics dashboard
 
 ---
 
-**保持更新，关注我们的 GitHub 仓库！** ⭐
+## Contributing
+
+We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+### Commit Convention
+- `feat:` - New feature
+- `fix:` - Bug fix
+- `docs:` - Documentation updates
+- `style:` - Code style changes
+- `refactor:` - Code refactoring
+- `test:` - Test updates
+- `chore:` - Build/tooling changes
+
+---
+
+## Publishing Information
+
+- **npm**: `openclaw-protocol-bridge`
+- **GitHub**: `ZhenRobotics/openclaw-protocol-bridge`
+- **ClawHub**: `protocol-bridge`
+
+---
+
+[1.0.0]: https://github.com/ZhenRobotics/openclaw-protocol-bridge/releases/tag/v1.0.0

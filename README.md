@@ -1,401 +1,567 @@
-# OpenClaw Video Publisher 🚀
+# Protocol Bridge
 
-**一键发布短视频到多个平台** - 自动化视频发布工具
+**The TCP/IP of Agent Standards** - Universal protocol translation layer for AI Agents
 
-支持抖音、快手、视频号、B站、小红书、YouTube、TikTok 等主流平台的批量发布。
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-18+-green)](https://nodejs.org/)
 
----
-
-## ✨ 核心功能
-
-- 🎯 **多平台发布** - 一次上传，同步到 7+ 个平台
-- 🔐 **统一授权管理** - 安全的 API 凭证配置
-- 📝 **内容管理** - 标题、描述、标签、封面统一设置
-- ⏰ **定时发布** - 支持预约发布时间
-- 📊 **发布记录** - 追踪发布状态，保存平台链接
-- 🔄 **失败重试** - 自动重试失败的发布任务
-- 🎨 **批量操作** - 支持批量上传多个视频
+> Bridging the AI Agent protocol divide - enabling seamless communication across MCP, A2A, ACP, and custom protocols.
 
 ---
 
-## 🌍 支持的平台
+## The Problem: Agent Sprawl
 
-| 平台 | 状态 | 说明 |
-|------|------|------|
-| 抖音 (Douyin) | ✅ | 开放平台 API |
-| 快手 (Kuaishou) | ✅ | 开放平台 API |
-| 视频号 (WeChat Channels) | ✅ | 企业微信 API |
-| 哔哩哔哩 (Bilibili) | ✅ | 创作中心 API |
-| 小红书 (Xiaohongshu) | ⏳ | API 申请中 |
-| YouTube | ✅ | Google API |
-| TikTok | ✅ | TikTok for Developers |
+As of 2026, **40% of enterprise applications** now feature AI agents (up from 5% in 2025). However:
+
+- Different departments use **incompatible protocols** (MCP, A2A, ACP)
+- Agents built with different frameworks **cannot communicate**
+- "Agent sprawl" is the **#1 concern** for enterprise CTOs
+- No unified standard = **isolated AI agent islands**
+
+**Protocol Bridge solves this.**
 
 ---
 
-## 🚀 快速开始
+## What is Protocol Bridge?
 
-### 1. 安装
+Protocol Bridge is an **open-source universal translation layer** that enables AI agents to communicate regardless of their underlying protocol. Think of it as the **TCP/IP for AI agents** - a standardized routing and translation layer.
+
+### Core Capabilities
+
+- **Multi-Protocol Support** - MCP, A2A, ACP, LangChain, AutoGPT, CrewAI
+- **Real-Time Translation** - Convert messages between any two protocols
+- **Message Routing** - Intelligent routing based on capability, availability, cost
+- **Discovery Service** - Find and connect to agents across protocols
+- **Security Layer** - Built-in authentication, encryption, audit logging
+- **Fallback Mechanisms** - Automatic retry and failover logic
+
+---
+
+## Supported Protocols
+
+| Protocol | Type | Status | Use Case |
+|----------|------|--------|----------|
+| **MCP** (Model Context Protocol) | Tool/Data | ✅ Full | Agent ↔ Tools/Data Sources |
+| **A2A** (Agent-to-Agent) | Agent Comm | ✅ Full | Agent ↔ Agent Communication |
+| **ACP** (Agent Comm Protocol) | Agent Comm | 🚧 Beta | Cross-framework messaging |
+| **LangChain** | Framework | 🚧 Beta | LangChain agents |
+| **AutoGPT** | Framework | ⏳ Planned | AutoGPT agents |
+| **CrewAI** | Framework | ⏳ Planned | CrewAI multi-agent |
+| **Custom** | - | ✅ Full | Bring your own protocol |
+
+---
+
+## Quick Start
+
+### Installation
 
 ```bash
-# 通过 npm 安装
-npm install -g openclaw-video-publisher
+npm install -g openclaw-protocol-bridge
+```
 
-# 或者克隆项目
-git clone https://github.com/ZhenRobotics/openclaw-video-publisher.git
-cd openclaw-video-publisher
+Or clone and build:
+
+```bash
+git clone https://github.com/ZhenRobotics/openclaw-protocol-bridge.git
+cd openclaw-protocol-bridge
 npm install
+npm run build
 ```
 
-### 2. 配置平台凭证
-
-```bash
-# 复制配置模板
-cp config/platforms.example.json config/platforms.json
-cp .env.example .env
-
-# 编辑配置文件，填入各平台的 API 凭证
-nano config/platforms.json
-```
-
-### 3. 发布视频
-
-```bash
-# 发布单个视频到所有平台
-./publish.sh my-video.mp4 \
-  --title "我的视频标题" \
-  --description "视频描述" \
-  --tags "AI,技术,教程"
-
-# 发布到指定平台
-./publish.sh my-video.mp4 \
-  --platforms "douyin,kuaishou,weixin" \
-  --title "我的视频"
-
-# 批量发布
-./batch-publish.sh videos/*.mp4 \
-  --config publish-config.json
-```
-
----
-
-## 📖 使用指南
-
-### 单个视频发布
-
-```bash
-video-publish upload \
-  --video /path/to/video.mp4 \
-  --title "视频标题" \
-  --description "视频描述" \
-  --tags "标签1,标签2,标签3" \
-  --cover /path/to/cover.jpg \
-  --platforms "douyin,kuaishou" \
-  --schedule "2024-12-25 18:00:00"
-```
-
-### 批量发布
-
-创建配置文件 `publish-config.json`:
-
-```json
-{
-  "videos": [
-    {
-      "path": "video1.mp4",
-      "title": "视频1标题",
-      "description": "视频1描述",
-      "tags": ["AI", "技术"],
-      "platforms": ["douyin", "kuaishou"]
-    },
-    {
-      "path": "video2.mp4",
-      "title": "视频2标题",
-      "description": "视频2描述",
-      "tags": ["教程", "分享"],
-      "platforms": ["bilibili", "youtube"]
-    }
-  ]
-}
-```
-
-然后执行：
-
-```bash
-video-publish batch --config publish-config.json
-```
-
-### 查看发布记录
-
-```bash
-# 查看所有发布记录
-video-publish list
-
-# 查看某个视频的发布状态
-video-publish status video1.mp4
-
-# 重试失败的发布
-video-publish retry video1.mp4
-```
-
----
-
-## ⚙️ 配置说明
-
-### 平台配置 (config/platforms.json)
-
-```json
-{
-  "douyin": {
-    "enabled": true,
-    "client_key": "your-client-key",
-    "client_secret": "your-client-secret",
-    "access_token": "your-access-token"
-  },
-  "kuaishou": {
-    "enabled": true,
-    "app_id": "your-app-id",
-    "app_secret": "your-app-secret"
-  },
-  "weixin": {
-    "enabled": true,
-    "corp_id": "your-corp-id",
-    "corp_secret": "your-corp-secret"
-  },
-  "bilibili": {
-    "enabled": true,
-    "access_key": "your-access-key",
-    "secret_key": "your-secret-key",
-    "session_id": "your-session-id"
-  },
-  "youtube": {
-    "enabled": true,
-    "api_key": "your-api-key",
-    "client_id": "your-client-id",
-    "client_secret": "your-client-secret",
-    "refresh_token": "your-refresh-token"
-  }
-}
-```
-
-### 环境变量 (.env)
-
-```bash
-# 默认发布平台（逗号分隔）
-DEFAULT_PLATFORMS=douyin,kuaishou,weixin
-
-# 是否自动重试失败的发布
-AUTO_RETRY=true
-
-# 重试次数
-MAX_RETRY=3
-
-# 日志级别
-LOG_LEVEL=info
-```
-
----
-
-## 📁 项目结构
-
-```
-openclaw-video-publisher/
-├── src/
-│   ├── core/
-│   │   ├── publisher.ts        # 核心发布逻辑
-│   │   ├── uploader.ts         # 视频上传管理
-│   │   └── scheduler.ts        # 定时任务管理
-│   ├── platforms/
-│   │   ├── douyin.ts           # 抖音适配器
-│   │   ├── kuaishou.ts         # 快手适配器
-│   │   ├── weixin.ts           # 视频号适配器
-│   │   ├── bilibili.ts         # B站适配器
-│   │   ├── youtube.ts          # YouTube适配器
-│   │   └── tiktok.ts           # TikTok适配器
-│   ├── utils/
-│   │   ├── logger.ts           # 日志工具
-│   │   ├── validator.ts        # 参数验证
-│   │   └── database.ts         # 发布记录存储
-│   └── cli/
-│       └── index.ts            # CLI 入口
-├── config/
-│   ├── platforms.json          # 平台配置（需创建）
-│   └── platforms.example.json  # 配置模板
-├── examples/
-│   ├── single-publish.sh       # 单个发布示例
-│   └── batch-publish.json      # 批量发布示例
-├── tests/
-│   ├── test-douyin.ts
-│   ├── test-kuaishou.ts
-│   └── test-all.sh
-├── publish.sh                  # 主入口脚本
-├── batch-publish.sh            # 批量发布脚本
-├── .env.example                # 环境变量模板
-├── package.json
-└── README.md
-```
-
----
-
-## 🔐 获取平台凭证
-
-### 抖音开放平台
-1. 访问 https://open.douyin.com/
-2. 创建应用 → 获取 `client_key` 和 `client_secret`
-3. 授权后获取 `access_token`
-
-### 快手开放平台
-1. 访问 https://open.kuaishou.com/
-2. 创建应用 → 获取 `app_id` 和 `app_secret`
-
-### 微信视频号
-1. 访问 https://channels.weixin.qq.com/
-2. 企业认证 → 获取 `corp_id` 和 `corp_secret`
-
-### 哔哩哔哩
-1. 访问 https://member.bilibili.com/
-2. 创作中心 → API 设置 → 获取凭证
-
-### YouTube
-1. 访问 https://console.cloud.google.com/
-2. 创建项目 → 启用 YouTube Data API v3
-3. 创建 OAuth 2.0 凭证
-
----
-
-## 🎯 使用场景
-
-### 自媒体创作者
-- 一次性发布视频到所有平台，节省时间
-- 统一管理内容，避免重复操作
-
-### 企业营销
-- 批量发布产品宣传视频
-- 定时发布营销内容
-
-### 视频剪辑工作室
-- 为客户自动分发视频到指定平台
-- 保存发布记录，方便对账
-
----
-
-## 📊 发布记录示例
-
-发布记录保存在 `data/publish-history.json`:
-
-```json
-{
-  "video1.mp4": {
-    "title": "我的视频",
-    "uploaded_at": "2024-03-10T10:00:00Z",
-    "platforms": {
-      "douyin": {
-        "status": "success",
-        "url": "https://www.douyin.com/video/1234567890",
-        "video_id": "1234567890"
-      },
-      "kuaishou": {
-        "status": "success",
-        "url": "https://www.kuaishou.com/short-video/1234567890"
-      },
-      "bilibili": {
-        "status": "failed",
-        "error": "Token expired",
-        "retry_count": 2
-      }
-    }
-  }
-}
-```
-
----
-
-## 🛠️ 开发指南
-
-### 添加新平台
-
-1. 创建平台适配器 `src/platforms/new-platform.ts`:
+### Basic Usage
 
 ```typescript
-import { BasePlatform } from './base';
+import { ProtocolBridge } from 'openclaw-protocol-bridge';
 
-export class NewPlatform extends BasePlatform {
-  async upload(video: VideoFile, metadata: VideoMetadata) {
-    // 实现上传逻辑
+// Initialize the bridge
+const bridge = new ProtocolBridge({
+  protocols: ['mcp', 'a2a', 'acp'],
+  discovery: true,
+  security: {
+    encryption: true,
+    authentication: 'jwt'
   }
+});
 
-  async getStatus(videoId: string) {
-    // 查询视频状态
+// Register an MCP agent
+await bridge.registerAgent({
+  id: 'research-agent',
+  protocol: 'mcp',
+  capabilities: ['search', 'summarize'],
+  endpoint: 'http://localhost:3001'
+});
+
+// Send message from A2A agent to MCP agent
+const result = await bridge.send({
+  from: { id: 'assistant-agent', protocol: 'a2a' },
+  to: { id: 'research-agent', protocol: 'mcp' },
+  action: 'search',
+  params: { query: 'AI agent protocols 2026' }
+});
+```
+
+### CLI Usage
+
+```bash
+# Start the bridge server
+protocol-bridge serve --port 8080
+
+# Register an agent
+protocol-bridge register \
+  --id my-agent \
+  --protocol mcp \
+  --endpoint http://localhost:3000
+
+# List connected agents
+protocol-bridge list
+
+# Send a message
+protocol-bridge send \
+  --from agent-a \
+  --to agent-b \
+  --action execute \
+  --data '{"task": "analyze data"}'
+```
+
+---
+
+## Architecture
+
+Protocol Bridge uses a **layered architecture** similar to the OSI model:
+
+```
+┌─────────────────────────────────────────┐
+│   Application Layer (Your Agents)      │
+├─────────────────────────────────────────┤
+│   Protocol Adapters (MCP/A2A/ACP)      │
+├─────────────────────────────────────────┤
+│   Translation Layer (Message Mapping)   │
+├─────────────────────────────────────────┤
+│   Routing Layer (Discovery & Routing)   │
+├─────────────────────────────────────────┤
+│   Transport Layer (HTTP/WebSocket/gRPC) │
+├─────────────────────────────────────────┤
+│   Security Layer (Auth/Encryption)      │
+└─────────────────────────────────────────┘
+```
+
+### Key Components
+
+1. **Protocol Adapters** - Implement protocol-specific logic (MCP, A2A, ACP)
+2. **Message Translator** - Converts messages between protocols
+3. **Router** - Routes messages to appropriate agents based on capabilities
+4. **Discovery Service** - Maintains registry of available agents
+5. **Security Manager** - Handles authentication, encryption, authorization
+6. **Monitor** - Tracks metrics, health, performance
+
+---
+
+## Use Cases
+
+### 1. Enterprise Agent Orchestration
+
+Connect agents across departments:
+- **HR Agent** (MCP) ↔ **Finance Agent** (A2A) ↔ **IT Agent** (ACP)
+
+```typescript
+// HR agent requests finance data
+await bridge.send({
+  from: { id: 'hr-agent', protocol: 'mcp' },
+  to: { id: 'finance-agent', protocol: 'a2a' },
+  action: 'get_employee_costs',
+  params: { department: 'Engineering' }
+});
+```
+
+### 2. Multi-Framework Development
+
+Build with different frameworks, communicate seamlessly:
+
+```typescript
+// LangChain agent → CrewAI agent
+await bridge.send({
+  from: { id: 'langchain-agent', protocol: 'langchain' },
+  to: { id: 'crewai-team', protocol: 'crewai' },
+  action: 'delegate_task',
+  params: { task: 'research market trends' }
+});
+```
+
+### 3. Protocol Migration
+
+Migrate from one protocol to another without rewriting agents:
+
+```typescript
+// Legacy MCP agent → New A2A agent
+const bridge = new ProtocolBridge({
+  migrations: [
+    { from: 'mcp', to: 'a2a', agents: ['legacy-agent-1'] }
+  ]
+});
+```
+
+### 4. Agent Marketplace
+
+Create a marketplace where agents discover and hire each other:
+
+```typescript
+// Find agents with specific capabilities
+const agents = await bridge.discover({
+  capabilities: ['data-analysis', 'visualization'],
+  maxCost: 0.05,
+  protocols: ['mcp', 'a2a']
+});
+```
+
+---
+
+## Configuration
+
+### Basic Config (`bridge.config.json`)
+
+```json
+{
+  "protocols": {
+    "mcp": {
+      "enabled": true,
+      "version": "2025-11-25",
+      "adapters": ["http", "websocket"]
+    },
+    "a2a": {
+      "enabled": true,
+      "version": "1.0",
+      "discovery": true
+    },
+    "acp": {
+      "enabled": true,
+      "version": "beta"
+    }
+  },
+  "routing": {
+    "strategy": "capability-based",
+    "fallback": true,
+    "timeout": 30000
+  },
+  "security": {
+    "authentication": "jwt",
+    "encryption": "aes-256-gcm",
+    "allowedOrigins": ["*"]
+  },
+  "monitoring": {
+    "metrics": true,
+    "logging": "info",
+    "healthCheck": true
   }
 }
 ```
 
-2. 在 `src/core/publisher.ts` 中注册平台
-3. 添加配置示例到 `config/platforms.example.json`
-4. 编写测试用例
+### Environment Variables
 
----
-
-## ⚠️ 注意事项
-
-1. **API 限流**: 各平台都有 API 调用限制，建议控制发布频率
-2. **内容审核**: 部分平台需要内容审核，发布后不会立即上线
-3. **凭证安全**: 不要将 `config/platforms.json` 和 `.env` 提交到 Git
-4. **视频格式**: 建议使用 MP4 格式，分辨率 1080x1920 (竖屏)
-5. **文件大小**: 注意各平台的文件大小限制
-
----
-
-## 🐛 故障排查
-
-### 上传失败
 ```bash
-# 检查网络连接
-curl -I https://open.douyin.com
+# Server
+BRIDGE_PORT=8080
+BRIDGE_HOST=0.0.0.0
 
-# 验证凭证有效性
-video-publish test --platform douyin
+# Security
+JWT_SECRET=your-secret-key
+ENCRYPTION_KEY=your-encryption-key
 
-# 查看详细日志
-LOG_LEVEL=debug video-publish upload video.mp4
-```
+# Protocols
+MCP_ENABLED=true
+A2A_ENABLED=true
+ACP_ENABLED=true
 
-### Token 过期
-```bash
-# 刷新 token
-video-publish refresh-token --platform douyin
+# Logging
+LOG_LEVEL=info
+LOG_FORMAT=json
 ```
 
 ---
 
-## 📝 更新日志
+## Protocol Specifications
 
-### v1.0.0 (2024-03-10)
-- ✨ 初始版本
-- ✅ 支持抖音、快手、视频号、B站、YouTube、TikTok
-- ✅ 单个和批量发布
-- ✅ 发布记录管理
-- ✅ 失败重试机制
+### Message Format
+
+All messages are translated to a **universal format**:
+
+```json
+{
+  "id": "msg-123",
+  "timestamp": "2026-03-13T10:00:00Z",
+  "from": {
+    "agentId": "agent-a",
+    "protocol": "mcp"
+  },
+  "to": {
+    "agentId": "agent-b",
+    "protocol": "a2a"
+  },
+  "type": "request",
+  "action": "execute_task",
+  "payload": {
+    "task": "analyze_data",
+    "params": { "dataset": "sales-2026" }
+  },
+  "metadata": {
+    "priority": "high",
+    "timeout": 60000,
+    "retry": true
+  }
+}
+```
+
+### Protocol Mapping
+
+| Concept | MCP | A2A | ACP |
+|---------|-----|-----|-----|
+| Agent Identity | `client_id` | `agent_id` | `participant_id` |
+| Capability | `tool` | `skill` | `capability` |
+| Message | `request/response` | `message` | `communication` |
+| Discovery | `resources` | `registry` | `directory` |
 
 ---
 
-## 🤝 贡献
+## Advanced Features
 
-欢迎提交 Issue 和 Pull Request！
+### Custom Protocol Adapters
+
+Create your own protocol adapter:
+
+```typescript
+import { BaseAdapter } from 'protocol-bridge';
+
+export class MyCustomAdapter extends BaseAdapter {
+  async send(message: UniversalMessage): Promise<Response> {
+    // Transform to your protocol format
+    const customMessage = this.transform(message);
+    return await this.client.send(customMessage);
+  }
+
+  async receive(data: any): Promise<UniversalMessage> {
+    // Transform from your protocol to universal format
+    return this.transformToUniversal(data);
+  }
+}
+
+// Register the adapter
+bridge.registerAdapter('custom', new MyCustomAdapter());
+```
+
+### Message Interceptors
+
+Add middleware to process messages:
+
+```typescript
+bridge.use(async (message, next) => {
+  // Log all messages
+  console.log(`Message: ${message.from.agentId} → ${message.to.agentId}`);
+
+  // Modify message
+  message.metadata.processedBy = 'bridge';
+
+  // Continue
+  return await next(message);
+});
+```
+
+### Load Balancing
+
+Distribute load across multiple agent instances:
+
+```typescript
+bridge.configure({
+  routing: {
+    strategy: 'round-robin',
+    healthCheck: true,
+    instances: [
+      { id: 'agent-1', endpoint: 'http://localhost:3001' },
+      { id: 'agent-2', endpoint: 'http://localhost:3002' },
+      { id: 'agent-3', endpoint: 'http://localhost:3003' }
+    ]
+  }
+});
+```
 
 ---
 
-## 📄 许可证
+## Monitoring & Observability
 
-MIT License
+### Metrics Dashboard
+
+```bash
+# Start with metrics enabled
+protocol-bridge serve --metrics
+
+# Access dashboard at http://localhost:8080/metrics
+```
+
+**Available Metrics:**
+- Total messages routed
+- Success/failure rates by protocol
+- Average latency per protocol
+- Agent availability
+- Protocol translation overhead
+
+### Health Checks
+
+```bash
+curl http://localhost:8080/health
+```
+
+Response:
+```json
+{
+  "status": "healthy",
+  "uptime": 86400,
+  "protocols": {
+    "mcp": "active",
+    "a2a": "active",
+    "acp": "degraded"
+  },
+  "agents": {
+    "registered": 12,
+    "active": 10,
+    "inactive": 2
+  }
+}
+```
 
 ---
 
-## 🔗 相关链接
+## Security
 
-- **GitHub**: https://github.com/ZhenRobotics/openclaw-video-publisher
-- **文档**: https://github.com/ZhenRobotics/openclaw-video-publisher/wiki
-- **问题反馈**: https://github.com/ZhenRobotics/openclaw-video-publisher/issues
+### Authentication
+
+Supports multiple auth methods:
+
+- **JWT** - JSON Web Tokens
+- **OAuth 2.0** - Standard OAuth flow
+- **API Keys** - Simple key-based auth
+- **mTLS** - Mutual TLS certificates
+
+### Encryption
+
+- **In-transit**: TLS 1.3 for all connections
+- **At-rest**: AES-256-GCM for stored credentials
+- **End-to-end**: Optional E2E encryption for messages
+
+### Audit Logging
+
+All bridge operations are logged:
+
+```json
+{
+  "timestamp": "2026-03-13T10:00:00Z",
+  "event": "message_routed",
+  "from": "agent-a",
+  "to": "agent-b",
+  "protocol_translation": "mcp→a2a",
+  "status": "success",
+  "latency_ms": 45
+}
+```
 
 ---
 
-**用 AI 发布视频，让内容触达更多人！** ✨🚀
+## Roadmap
+
+### Q2 2026
+- ✅ MCP support (v2025-11-25)
+- ✅ A2A support (v1.0)
+- ✅ Basic routing and discovery
+- 🚧 ACP support (beta)
+
+### Q3 2026
+- 🔜 LangChain adapter
+- 🔜 AutoGPT adapter
+- 🔜 CrewAI adapter
+- 🔜 GraphQL API
+- 🔜 WebSocket streaming
+
+### Q4 2026
+- 🔜 Agent marketplace
+- 🔜 Cost tracking and billing
+- 🔜 Advanced load balancing
+- 🔜 Multi-region deployment
+- 🔜 NIST compliance certification
+
+---
+
+## Contributing
+
+We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+### Development Setup
+
+```bash
+# Clone the repo
+git clone https://github.com/ZhenRobotics/protocol-bridge.git
+cd protocol-bridge
+
+# Install dependencies
+npm install
+
+# Run tests
+npm test
+
+# Start dev server
+npm run dev
+
+# Build
+npm run build
+```
+
+---
+
+## Standards & Compliance
+
+Protocol Bridge is designed to align with:
+
+- **NIST AI Agent Standards Initiative** (2026)
+- **Linux Foundation Agentic AI Foundation** (AAIF)
+- **MCP Specification** (2025-11-25)
+- **A2A Protocol** (Google/partners)
+
+---
+
+## License
+
+MIT License - see [LICENSE](LICENSE) for details.
+
+---
+
+## Acknowledgments
+
+Built on the shoulders of giants:
+
+- **Anthropic** - Model Context Protocol (MCP)
+- **Google** - Agent-to-Agent Protocol (A2A)
+- **Linux Foundation** - Agentic AI Foundation
+- **NIST** - AI Agent Standards Initiative
+
+---
+
+## Links
+
+- **Documentation**: https://protocol-bridge.dev/docs
+- **GitHub**: https://github.com/ZhenRobotics/openclaw-protocol-bridge
+- **npm**: https://www.npmjs.com/package/openclaw-protocol-bridge
+- **ClawHub**: https://clawhub.com/protocol-bridge
+- **Specification**: https://protocol-bridge.dev/spec
+- **Community**: https://discord.gg/protocol-bridge
+
+---
+
+**Unify your AI agents. Bridge the protocol divide.** 🌉🤖
+
+---
+
+## Sources
+
+- [Model Context Protocol - Wikipedia](https://en.wikipedia.org/wiki/Model_Context_Protocol)
+- [MCP Specification](https://modelcontextprotocol.io/specification/2025-11-25)
+- [Anthropic MCP Announcement](https://www.anthropic.com/news/model-context-protocol)
+- [NIST AI Agent Standards Initiative](https://www.nist.gov/caisi/ai-agent-standards-initiative)
+- [Announcing A2A Protocol - Google](https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/)
+- [InfoQ: Architecting Agentic MLOps](https://www.infoq.com/articles/architecting-agentic-mlops-a2a-mcp/)

@@ -10,8 +10,9 @@ package-lock.json
 .env.local
 .env.*.local
 
-# Configuration
+# Configuration (don't commit actual credentials)
 config/platforms.json
+agents-registry.json
 
 # Build output
 dist/
@@ -20,22 +21,15 @@ build/
 
 # Data
 data/
-*.json
-!config/platforms.example.json
-!examples/*.json
+*.db
+*.sqlite
+
+# Allow specific JSON files
+!bridge.config.json
 !package.json
 !tsconfig.json
-
-# Videos and media
-*.mp4
-*.mov
-*.avi
-*.flv
-*.jpg
-*.jpeg
-*.png
-!examples/*.jpg
-!examples/*.png
+!examples/*.json
+!config/*.example.json
 
 # Logs
 logs/

@@ -1,53 +1,77 @@
 {
-  "name": "openclaw-video-publisher",
+  "name": "openclaw-protocol-bridge",
   "version": "1.0.0",
-  "description": "Multi-platform video publishing tool - Upload videos to Douyin, Kuaishou, WeChat Channels, Bilibili, YouTube, TikTok and more",
-  "main": "src/index.ts",
+  "description": "The TCP/IP of Agent Standards - Universal protocol translation layer for AI Agents",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "bin": {
-    "video-publish": "./publish.sh",
-    "vp": "./publish.sh"
+    "protocol-bridge": "./dist/cli/index.js",
+    "pb": "./dist/cli/index.js"
   },
   "scripts": {
-    "start": "tsx src/cli/index.ts",
+    "start": "node dist/cli/index.js",
     "dev": "tsx watch src/cli/index.ts",
     "build": "tsc",
-    "test": "node tests/test-all.sh",
-    "test:douyin": "tsx tests/test-douyin.ts",
-    "test:kuaishou": "tsx tests/test-kuaishou.ts"
+    "clean": "rm -rf dist",
+    "prebuild": "npm run clean",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "prepare": "npm run build"
   },
   "keywords": [
-    "video-publisher",
-    "douyin",
-    "kuaishou",
-    "wechat-channels",
-    "bilibili",
-    "youtube",
-    "tiktok",
-    "xiaohongshu",
-    "video-upload",
-    "multi-platform",
-    "openclaw"
+    "ai-agents",
+    "protocol-bridge",
+    "mcp",
+    "model-context-protocol",
+    "a2a",
+    "agent-to-agent",
+    "acp",
+    "agent-communication",
+    "langchain",
+    "autogpt",
+    "crewai",
+    "agent-interoperability",
+    "agent-orchestration",
+    "multi-agent",
+    "protocol-translation"
   ],
   "author": "justin",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ZhenRobotics/openclaw-video-publisher.git"
+    "url": "https://github.com/ZhenRobotics/openclaw-protocol-bridge.git"
   },
   "bugs": {
-    "url": "https://github.com/ZhenRobotics/openclaw-video-publisher/issues"
+    "url": "https://github.com/ZhenRobotics/openclaw-protocol-bridge/issues"
   },
-  "homepage": "https://github.com/ZhenRobotics/openclaw-video-publisher#readme",
+  "homepage": "https://github.com/ZhenRobotics/openclaw-protocol-bridge#readme",
   "dependencies": {
     "axios": "^1.13.6",
     "chalk": "^4.1.2",
     "commander": "^11.1.0",
     "dotenv": "^16.6.1",
-    "form-data": "^4.0.5",
-    "ora": "^5.4.1"
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "uuid": "^9.0.1",
+    "ws": "^8.16.0",
+    "zod": "^3.22.4"
   },
   "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/jest": "^29.5.11",
+    "@types/jsonwebtoken": "^9.0.5",
     "@types/node": "^22.19.13",
+    "@types/uuid": "^9.0.7",
+    "@types/ws": "^8.5.10",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "eslint": "^8.56.0",
+    "jest": "^29.7.0",
+    "prettier": "^3.2.4",
+    "ts-jest": "^29.1.1",
     "tsx": "^4.21.0",
     "typescript": "^5.7.3"
   },
@@ -55,16 +79,10 @@
     "node": ">=18.0.0"
   },
   "files": [
-    "src/",
-    "config/platforms.example.json",
+    "dist/",
+    "config/",
     "examples/",
-    "publish.sh",
-    "batch-publish.sh",
-    ".clawhub/",
     "README.md",
-    "QUICKSTART.md",
-    "SKILL.md",
-    "CHANGELOG.md",
     "LICENSE"
   ]
 }
